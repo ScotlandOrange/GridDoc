@@ -1,5 +1,75 @@
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
+import fs from 'fs'
+import path from 'path'
+import { fileURLToPath } from 'url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
+/**
+ * 自动扫描目录，生成 VitePress sidebar items。
+ * @param dir  相对于项目根目录的文件夹路径，如 'docs/api'
+ *             URL 前缀自动推导为 '/docs/api'
+ */
+function autoSidebarItems(
+  dir: string,
+  options: {
+    /** 排除的文件名（不含扩展名），默认排除 index */
+    exclude?: string[]
+    /** 按文件名排序，默认 true */
+    sort?: boolean
+    /** 读取 md 一级标题作为显示名，默认 true */
+    useH1?: boolean
+    /** 递归扫描子目录，子目录变为折叠分组，默认 false */
+    recursive?: boolean
+  } = {}
+) {
+  const { exclude = ['index'], sort = true, useH1 = true, recursive = false } = options
+
+  function scanDir(absDir: string, urlBase: string): any[] {
+    if (!fs.existsSync(absDir)) return []
+
+    const entries = fs.readdirSync(absDir, { withFileTypes: true })
+
+    let files = entries
+      .filter(e => e.isFile() && e.name.endsWith('.md') && !exclude.includes(e.name.replace(/\.md$/, '')))
+      .map(e => e.name)
+
+    if (sort) files = files.sort()
+
+    const items: any[] = files.map(f => {
+      const stem = f.replace(/\.md$/, '')
+      const link = `${urlBase}/${stem}`
+      let text = stem
+
+      if (useH1) {
+        const content = fs.readFileSync(path.join(absDir, f), 'utf-8')
+        const match = content.match(/^#\s+(.+)$/m)
+        if (match) text = match[1].trim()
+      }
+
+      return { text, link }
+    })
+
+    if (recursive) {
+      let dirs = entries.filter(e => e.isDirectory()).map(e => e.name)
+      if (sort) dirs = dirs.sort()
+
+      for (const d of dirs) {
+        const subItems = scanDir(path.join(absDir, d), `${urlBase}/${d}`)
+        if (subItems.length > 0) {
+          items.push({ text: d, collapsed: true, items: subItems })
+        }
+      }
+    }
+
+    return items
+  }
+
+  const absDir = path.resolve(__dirname, '..', dir)
+  const urlBase = '/' + dir.replace(/\\/g, '/')
+  return scanDir(absDir, urlBase)
+}
 
 // https://vitepress.dev/reference/site-config
 export default withMermaid(

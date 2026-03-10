@@ -43,6 +43,17 @@ MIME_MAP = {
     '.txt':   'text/plain; charset=utf-8',
     '.xml':   'application/xml',
     '.map':   'application/json',
+    # 文档类
+    '.pdf':   'application/pdf',
+    '.docx':  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    '.doc':   'application/msword',
+    '.xlsx':  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    '.xls':   'application/vnd.ms-excel',
+    '.pptx':  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    '.ppt':   'application/vnd.ms-powerpoint',
+    '.zip':   'application/zip',
+    '.gz':    'application/gzip',
+    '.tar':   'application/x-tar',
 }
 
 # ── 配置 ──────────────────────────────────────────────────────────────
@@ -67,13 +78,17 @@ class SPAHandler(http.server.SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(DIST_DIR), **kwargs)
 
     def do_GET(self):
-        # 尝试直接映射文件
         request_path = self.translate_path(self.path)
         if not os.path.exists(request_path):
-            # 文件不存在 → 回退到 index.html（支持 VitePress 客户端路由）
+            ext = Path(self.path).suffix.lower()
+            if ext:
+                # 有扩展名的静态资源（pdf/docx/png 等）找不到就正常 404，
+                # 不能用 index.html 充数，否则下载大小全部错误。
+                self.send_error(404, f'File not found: {self.path}')
+                return
+            # 无扩展名路径（VitePress 路由）→ 回退到 index.html
             self.path = '/index.html'
         elif os.path.isdir(request_path):
-            # 目录 → 尝试 index.html
             index = os.path.join(request_path, 'index.html')
             if os.path.exists(index):
                 self.path = self.path.rstrip('/') + '/index.html'
@@ -96,4 +111,25 @@ def main():
     # 检查构建产物是否存在
     if not DIST_DIR.exists():
         print(f'[错误] 未找到构建产物: {DIST_DIR}')
-        print('请先运行:
+        print('请先运行: npm run build')
+        sys.exit(1)
+
+    # 允许端口复用（避免 TIME_WAIT 占用端口）
+    socketserver.TCPServer.allow_reuse_address = True
+
+    with socketserver.TCPServer((HOST, PORT), SPAHandler) as httpd:
+        addr = f'http://localhost:{PORT}'
+        print('─' * 50)
+        print(f'  ZFGridDoc 文档服务器')
+        print(f'  地址: {addr}')
+        print(f'  目录: {DIST_DIR}')
+        print('─' * 50)
+        print('  按 Ctrl+C 停止服务器')
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            print('\n服务器已停止。')
+
+
+if __name__ == '__main__':
+    main()
