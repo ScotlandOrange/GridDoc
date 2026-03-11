@@ -58,7 +58,7 @@ MIME_MAP = {
 
 # ── 配置 ──────────────────────────────────────────────────────────────
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
-DIST_DIR = Path(__file__).parent / '.vitepress' / 'dist'
+DIST_DIR = Path(__file__).parent / 'dist'
 HOST = '0.0.0.0'
 
 

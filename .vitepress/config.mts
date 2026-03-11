@@ -71,10 +71,103 @@ function autoSidebarItems(
   return scanDir(absDir, urlBase)
 }
 
+/**
+ * 读取 md frontmatter 里的 title
+ */
+function readApiTitle(filePath: string): string {
+  try {
+    const content = fs.readFileSync(filePath, 'utf-8')
+    const match = content.match(/^---\s*\ntitle:\s*(.+?)\s*\n/m)
+    return match ? match[1] : path.basename(filePath, '.md')
+  } catch {
+    return path.basename(filePath, '.md')
+  }
+}
+
+/**
+ * 判断 md 文件是否有实际内容（非空占位）
+ */
+function hasApiContent(filePath: string): boolean {
+  try {
+    const content = fs.readFileSync(filePath, 'utf-8')
+    const body = content.replace(/^---[\s\S]*?---\n/, '').replace(/^#.+\n/m, '').trim()
+    return body.length > 10
+  } catch {
+    return false
+  }
+}
+
+/**
+ * 扫描 docs/api/ 生成 API Reference 侧边栏
+ * 过滤 dir_xxxx.md（doxybook2 目录 hash 文件）和空文件
+ */
+function buildApiSidebar() {
+  const API_DIR = path.resolve(__dirname, '../docs/api')
+  if (!fs.existsSync(API_DIR)) return []
+
+  const GROUPS = [
+    { dir: 'Classes',    label: 'Classes' },
+    { dir: 'Namespaces', label: 'Namespaces' },
+    { dir: 'Modules',    label: 'Modules' },
+    { dir: 'Files',      label: 'Files' },
+    { dir: 'Pages',      label: 'Pages' },
+    { dir: 'Examples',   label: 'Examples' },
+  ]
+
+  const sidebar: any[] = []
+
+  // 根目录 index_xxx.md 概览页
+  const rootIndexes = [
+    { file: 'index_classes.md',    text: 'Classes' },
+    { file: 'index_namespaces.md', text: 'Namespaces' },
+    { file: 'index_groups.md',     text: 'Modules' },
+    { file: 'index_files.md',      text: 'Files' },
+  ]
+  const rootItems = rootIndexes
+    .filter(r => {
+      const fp = path.join(API_DIR, r.file)
+      return fs.existsSync(fp) && hasApiContent(fp)
+    })
+    .map(r => ({ text: r.text, link: `/docs/api/${r.file.replace(/\.md$/, '')}` }))
+
+  if (rootItems.length > 0) sidebar.push({ text: 'Overview', items: rootItems })
+
+  for (const g of GROUPS) {
+    const absDir = path.join(API_DIR, g.dir)
+    if (!fs.existsSync(absDir)) continue
+    const files = fs.readdirSync(absDir)
+      .filter(f => f.endsWith('.md') && !/^dir_[0-9a-f]{32}\.md$/.test(f))
+    const items: any[] = []
+    for (const f of files) {
+      const fp = path.join(absDir, f)
+      if (!hasApiContent(fp)) continue
+      items.push({
+        text: readApiTitle(fp),
+        link: `/docs/api/${g.dir}/${f.replace(/\.md$/, '')}`,
+      })
+    }
+    if (items.length > 0) sidebar.push({ text: g.label, collapsed: false, items })
+  }
+
+  return sidebar
+}
+
 // https://vitepress.dev/reference/site-config
 export default withMermaid(
   defineConfig({
     title: 'ZFGridDoc',
+    outDir: 'dist',
+    ignoreDeadLinks: true,
+    srcExclude: ['code_test/**', 'api-dist/**', 'dist/**', 'docs/api/**/dir_*.md'],
+
+    vite: {
+      assetsInclude: ['**/*.PNG', '**/*.JPG', '**/*.GIF', '**/*.JPEG', '**/*.WEBP', '**/*.SVG'],
+      preview: {
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+        },
+      },
+    },
     description: '高性能 C++ 运行时库文档 — 任务调度、会话管理与资源控制',
     lang: 'zh-CN',
 
@@ -133,10 +226,12 @@ export default withMermaid(
             { text: '扩展机制', link: '/docs/extensions' },
           ],
         },
+        { text: 'API Reference', link: '/doxygen/annotated.html', target: '_blank' },
       ],
 
       // 侧边栏
       sidebar: {
+        '/docs/api/': buildApiSidebar(),
         '/docs/': [
           {
             text: '入门指南',
@@ -165,6 +260,13 @@ export default withMermaid(
               { text: '扩展机制', link: '/docs/extensions' },
             ],
           },
+          {
+            text: 'API Reference',
+            collapsed: false,
+            items: [
+              { text: '→ 进入 API Reference', link: '/doxygen/annotated.html', target: '_blank' },
+            ],
+          },
         ],
       },
 
@@ -175,18 +277,11 @@ export default withMermaid(
           locales: {
             root: {
               translations: {
-                button: {
-                  buttonText: '搜索文档',
-                  buttonAriaLabel: '搜索文档',
-                },
+                button: { buttonText: '搜索文档', buttonAriaLabel: '搜索文档' },
                 modal: {
                   noResultsText: '没有找到相关结果',
                   resetButtonTitle: '清除搜索',
-                  footer: {
-                    selectText: '选择',
-                    navigateText: '切换',
-                    closeText: '关闭',
-                  },
+                  footer: { selectText: '选择', navigateText: '切换', closeText: '关闭' },
                 },
               },
             },

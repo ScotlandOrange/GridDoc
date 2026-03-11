@@ -2,7 +2,7 @@
 layout: home
 
 hero:
-  name: "TestProject Document 233"
+  name: "ZF Document 666"
   text: "sssss"
   tagline: 统一的任务调度、会话管理和资源控制接口，专为嵌入式与桌面应用设计
   actions:
@@ -12,6 +12,9 @@ hero:
     - theme: alt
       text: 安装指南
       link: /docs/installation
+    - theme: alt
+      text: API Reference
+      link: /docs/api/
 
 features:
   - icon: ⚡
