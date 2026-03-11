@@ -1,2 +1,5 @@
 .vitepress/cache
 dist/*
+/*build_/*
+code_test/sphinx_build/*
+public/*

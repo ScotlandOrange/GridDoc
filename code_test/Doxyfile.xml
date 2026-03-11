@@ -1,0 +1,14 @@
+PROJECT_NAME           = "ZFGrid API"
+OUTPUT_DIRECTORY       = sphinx_build/xml_out
+INPUT                  = Code/Core
+RECURSIVE              = YES
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = YES
+GENERATE_HTML          = NO
+GENERATE_LATEX         = NO
+GENERATE_XML           = YES
+XML_OUTPUT             = xml
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO
+FILE_PATTERNS          = *.h *.hpp *.hxx

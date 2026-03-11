@@ -22,7 +22,7 @@ tar -xzf node_modules.tar.gz
 ### 初次使用
 FTP下载安装`0.常用软件/node-v24.14.0-x64.msi`，添加环境变量`C:\Program Files\nodejs\`
 
-拉取文档项目 `git clone 192.168.2.4/chaoyuwang/ZFGrid-Docs`
+拉取文档项目 `git clone 192.168.2.4/xxxxx/ZFGrid-Docs`
 
 ### 日常文档更新流程
 - 本地启动vitepress dev服务器 `npx.cmd vitepress dev`, 输入如下。
