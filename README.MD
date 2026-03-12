@@ -1,4 +1,9 @@
-# Getting Start
+# GridDoc
+在小型项目中实现markdown + 代码注释 ---->  解析成各种形式的网页，文档的框架
+
+## 功能
+- [OnGoing] 一键打包Grid项目帮助文档
+- [OnGoing] 生成二进制docx,pdf等其他形式文档
 
 ## 外网框架开发
 安装vitepress 依赖
