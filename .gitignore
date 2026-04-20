@@ -3,3 +3,5 @@ dist/*
 /*build_/*
 code_test/sphinx_build/*
 public/*
+_build/
+node_modules/

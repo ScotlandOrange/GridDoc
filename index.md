@@ -1,40 +1,21 @@
----
-layout: home
+# ZFGrid 文档
 
-hero:
-  name: "ZF Document 666"
-  text: "sssss"
-  tagline: 统一的任务调度、会话管理和资源控制接口，专为嵌入式与桌面应用设计
-  actions:
-    - theme: brand
-      text: 快速开始
-      link: /docs/introduction
-    - theme: alt
-      text: 安装指南
-      link: /docs/installation
-    - theme: alt
-      text: API Reference
-      link: /docs/api/
+**ZFGrid** 是一个高性能 C++ 运行时库，提供统一的任务调度、会话管理和资源控制接口，专为嵌入式与桌面应用设计。
 
-features:
-  - icon: ⚡
-    title: 111
-    details: 
-    link: changelog
-    link-type: doc
-  - icon: 🔒
-    title: 222
-    details: 
-  - icon: 🧵
-    title: 333
-    details: 
-  - icon: 🌐
-    title: 跨平台
-    details: 支持 Windows / Linux / macOS，同一套代码跨平台编译运行。
-  - icon: 📦
-    title: 易于集成
-    details: 通过 CMake FetchContent 一行集成，无需额外依赖管理工具。
-  - icon: 📄
-    title: 完整离线文档
-    details: 本文档网站完全离线运行，无需网络连接，随时随地查阅。
----
+## 特性
+
+- ⚡ **零开销抽象** — API 设计遵循 C++ 零成本原则，无虚函数开销
+- 🔒 **线程安全** — Engine 和 Session 均支持多线程并发访问
+- 🧵 **RAII 资源管理** — 所有资源通过析构函数自动释放
+- 🌐 **跨平台** — 支持 Windows / Linux / macOS，同一套代码跨平台编译运行
+- 📦 **易于集成** — 通过 CMake FetchContent 一行集成，无需额外依赖管理工具
+- 📄 **完整离线文档** — 本文档网站完全离线运行，无需网络连接
+
+## 快速导航
+
+```{toctree}
+:maxdepth: 3
+:glob:
+
+docs/*/index
+```
